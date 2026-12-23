@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Used car price estimator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="intro">
+    <h1>What is your used car worth?</h1>
+    <p>Enter the details from your registration papers and odometer. The estimate comes from a model trained on {{ "{:,}".format(meta.rows) }} car listings.</p>
+  </header>
+
+  <main class="layout">
+    <form id="form" class="details" novalidate>
+      <div class="field">
+        <label for="brand">Brand</label>
+        <select id="brand" name="brand" required>
+          <option value="" disabled selected>Choose a brand</option>
+          {% for b in meta.brands %}<option>{{ b }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="year">Year of purchase</label>
+          <input id="year" name="year" type="number" inputmode="numeric"
+                 min="{{ meta.year_min }}" max="{{ meta.year_max }}" placeholder="{{ meta.year_max - 5 }}" required>
+        </div>
+        <div class="field">
+          <label for="km_driven">Kilometres driven</label>
+          <input id="km_driven" name="km_driven" type="number" inputmode="numeric"
+                 min="0" max="500000" step="1" placeholder="45000" required>
+        </div>
+      </div>
+
+      <fieldset class="field">
+        <legend>Fuel type</legend>
+        <div class="choices">
+          {% for f in meta.fuels %}
+          <label class="choice"><input type="radio" name="fuel" value="{{ f }}" {{ 'checked' if loop.first }}><span>{{ f }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Transmission</legend>
+        <div class="choices">
+          {% for t in meta.transmissions %}
+          <label class="choice"><input type="radio" name="transmission" value="{{ t }}" {{ 'checked' if loop.first }}><span>{{ t }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="owner">Owners so far</label>
+        <select id="owner" name="owner">
+          <option value="1">First owner</option>
+          <option value="2">Second owner</option>
+          <option value="3">Third owner</option>
+          <option value="4">Fourth owner or more</option>
+        </select>
+      </div>
+
+      <button type="submit" id="submit">Get estimate</button>
+      <p id="error" class="error" role="alert" hidden></p>
+    </form>
+
+    <aside class="sticker" id="sticker" aria-live="polite">
+      <div class="sticker-band">Estimated resale value</div>
+      <div class="sticker-body" id="sticker-body">
+        <p class="empty">Fill in the details and press Get estimate. Your price appears here.</p>
+      </div>
+      <div class="sticker-foot">
+        Typical error on test cars: about {{ meta.typical_error_pct }}%.
+        This is a guide, not a valuation. Condition, location and demand all move the real price.
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const CURRENCY = {{ currency|tojson }};
+    const LOCALE = {{ locale|tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

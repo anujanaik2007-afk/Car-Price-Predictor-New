@@ -1,0 +1,159 @@
+:root {
+  --concrete: #e5e2db;
+  --ink: #16233a;
+  --paper: #fffdf5;
+  --line-yellow: #f2c230;
+  --muted: #5d6677;
+  --error: #b3261e;
+  --radius: 6px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--concrete);
+  color: var(--ink);
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.intro, .layout { max-width: 1040px; margin: 0 auto; padding: 0 1.25rem; }
+.intro { padding-top: 3rem; padding-bottom: 2rem; }
+
+h1 {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+  max-width: 14ch;
+}
+.intro p { margin: 0; max-width: 52ch; color: var(--muted); }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+  padding-bottom: 4rem;
+}
+
+/* ---------- form ---------- */
+.details { display: grid; gap: 1.25rem; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.field { display: grid; gap: 0.4rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+label, legend { font-weight: 600; font-size: 0.95rem; padding: 0; }
+
+input[type="number"], select {
+  width: 100%;
+  font: inherit;
+  color: var(--ink);
+  background: #fff;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 0.65rem 0.75rem;
+}
+input::placeholder { color: #9aa1ae; }
+
+:focus-visible { outline: 3px solid var(--line-yellow); outline-offset: 2px; }
+
+.choices { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.choice { position: relative; font-weight: 500; }
+.choice input { position: absolute; opacity: 0; inset: 0; }
+.choice span {
+  display: block;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background: #fff;
+  cursor: pointer;
+}
+.choice input:checked + span { background: var(--ink); color: #fff; }
+.choice input:focus-visible + span { outline: 3px solid var(--line-yellow); outline-offset: 2px; }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  background: var(--line-yellow);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  padding: 0.8rem 1rem;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+button:hover { transform: translate(1px, 1px); box-shadow: 3px 3px 0 var(--ink); }
+button:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+button:disabled { opacity: 0.6; cursor: wait; }
+
+.error { margin: 0; color: var(--error); font-weight: 500; }
+
+/* ---------- windshield sticker ---------- */
+.sticker {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  box-shadow: 8px 8px 0 rgba(22, 35, 58, 0.18);
+  overflow: hidden;
+  position: sticky;
+  top: 1.5rem;
+}
+.sticker-band {
+  background: var(--line-yellow);
+  border-bottom: 2px solid var(--ink);
+  padding: 0.6rem 1.25rem;
+  font-weight: 600;
+}
+.sticker-body { padding: 1.5rem 1.25rem; min-height: 14rem; }
+.sticker-foot {
+  border-top: 2px dashed var(--ink);
+  padding: 0.9rem 1.25rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.empty { margin: 0; color: var(--muted); max-width: 32ch; }
+
+.price {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.4rem, 7vw, 3.8rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  margin: 0 0 0.35rem;
+  overflow-wrap: anywhere;
+}
+.summary { margin: 0 0 1.5rem; color: var(--muted); }
+
+.range-label { display: flex; justify-content: space-between; font-weight: 600; font-variant-numeric: tabular-nums; }
+.range-track { position: relative; height: 10px; margin: 0.6rem 0; background: var(--ink); border-radius: 5px; }
+.range-marker {
+  position: absolute; top: 50%; width: 18px; height: 18px;
+  background: var(--line-yellow); border: 2px solid var(--ink); border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.range-note { margin: 0; font-size: 0.85rem; color: var(--muted); }
+
+/* the sticker "prints" once per estimate */
+.printing { animation: print 0.6s ease-out; }
+@keyframes print {
+  from { clip-path: inset(0 0 100% 0); }
+  to   { clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .printing { animation: none; }
+  button { transition: none; }
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; gap: 2rem; }
+  .sticker { position: static; }
+  .intro { padding-top: 2rem; }
+}
+@media (max-width: 420px) {
+  .row { grid-template-columns: 1fr; }
+}
